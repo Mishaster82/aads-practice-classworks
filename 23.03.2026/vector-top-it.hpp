@@ -1,7 +1,7 @@
-#ifndef VECTOR_HPP
-#define VECTOR_HPP
+#ifndef VECTOR_TOP_IT_HPP
+#define VECTOR_TOP_IT_HPP
 #include <cstddef>
-namespace novikov {
+namespace topit {
   template< class T >
   struct Vector {
     Vector();
@@ -16,17 +16,17 @@ namespace novikov {
   bool operator==(const Vector< T > & lhs, const Vector< T > & rhs);
 }
 template< class T > 
-bool novikov::Vector < T >::isEmpty() const noexcept{
+bool topit::Vector < T >::isEmpty() const noexcept{
   return false;
 }
 template< class T >
-novikov::Vector< T >:: Vector():
+topit::Vector< T >:: Vector():
   data_(nullptr),
   size_(0),
   capacity_(0)
 {}
 template< class T >
-novikov::Vector< T >::~Vector()
+topit::Vector< T >::~Vector()
 {
   delete [] data_;
 }

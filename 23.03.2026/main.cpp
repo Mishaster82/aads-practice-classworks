@@ -1,10 +1,10 @@
-#include "vector.hpp"
+#include "vector-top-it.hpp"
 #include <iostream>
 #include <iomanip>
 
 bool test1()
 {
-  using novikov::Vector
+  using topit::Vector
   Vector< int > v;
   return v.isEmpty();
 }
