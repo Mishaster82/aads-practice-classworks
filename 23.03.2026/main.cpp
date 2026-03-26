@@ -8,11 +8,56 @@ bool test1()
   Vector< int > v;
   return v.isEmpty();
 }
+
+bool test2()
+{
+  Vector< int > v;
+  return v.getSize() == 0;
+}
+
+bool test3()
+{
+  constexpr size_t size = 3ull;
+  Vector< int > v(size);
+  return v.getSize() == 3; 
+}
+
+bool test4()
+{
+  constexpr size_t size = 3ull;
+  Vector< int > v(size);
+  try {
+    v.at(0);
+    return true;
+  } catch(...) {
+    return false;
+  }
+}
+
+bool test5()
+{
+  constexpr size_t size = 3ull;
+  Vector< int > v(size);
+  try {
+     v.at(size + 1);
+     return false;
+  }  catch (const std::out_of_range&) {
+     return true;
+  }  catch (...) {
+     return false;
+  }
+}
+
 int main()
 {
   using test_t = bool(*)();
+  using case_t = std::pair< test_t, const char* >;
   test_t tests[] = {
-    test1,
+    {test1, "Default constructed vector must be empty"},
+    {test2, "Default constructed vector size is zero"},
+    {test3, "Vector constructed with size has non-zero size"},
+    {test4, "In out of range"},
+    {test5, ""}
   };
   size_t count = sizeof(tests) / sizeof(test_t);
   std::cout << std::boolalpha;

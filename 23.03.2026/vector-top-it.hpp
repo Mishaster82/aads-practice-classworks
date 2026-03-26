@@ -11,6 +11,13 @@ namespace topit {
     Vector< T >& operator=(const Vector< T >& ) = delete;
 
     bool isEmpty() const noexcept;
+    size_t getSize() const noexcept;
+
+      T& operator[](size_t id) noexcept;
+      const T& operator[](size_t id) const noexcept;
+      T& at(size_t id);
+      const T& at(size_t id) const;
+
     private:
       T* data_;
       size_t size_;
@@ -20,8 +27,13 @@ namespace topit {
   bool operator==(const Vector< T > & lhs, const Vector< T > & rhs);
 }
 template< class T > 
+T& topit::Vector< T >::at(size_t id)
+template< class T > 
+topit::Vector< T >::Vector(size_t size, const T& val):
+  data_(size ? new T[size] : nullptr),
+template< class T > 
 bool topit::Vector < T >::isEmpty() const noexcept{
-  return false;
+  return !size_;
 }
 template< class T >
 topit::Vector< T >:: Vector():
