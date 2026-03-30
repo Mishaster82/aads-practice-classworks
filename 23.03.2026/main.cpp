@@ -1,68 +1,170 @@
-#include "vector-top-it.hpp"
 #include <iostream>
-#include <iomanip>
+#include "vector-top-it.hpp"
 
-bool test1()
-{
-  using topit::Vector;
+using topit::Vector;
+
+bool test1() {
   Vector< int > v;
   return v.isEmpty();
 }
 
-bool test2()
-{
+bool test2() {
   Vector< int > v;
   return v.getSize() == 0;
 }
 
-bool test3()
-{
+bool test3() {
   constexpr size_t size = 3ull;
-  Vector< int > v(size);
-  return v.getSize() == 3; 
+  Vector< int > v(size, 0);
+  return v.getSize() == size;
 }
 
-bool test4()
-{
+bool test4() {
   constexpr size_t size = 3ull;
-  Vector< int > v(size);
+  Vector< int > v(size, 1);
   try {
-    v.at(0);
+    int value = v.at(0);
+    return value == 1;
+  } catch (...) {
+    return false;
+  }
+}
+bool test5() {
+  constexpr size_t size = 3ull;
+  Vector< int > v(size, 0);
+  try {
+    v.at(size + 10);
+    return false;
+  } catch (const std::out_of_range&) {
     return true;
-  } catch(...) {
+  } catch (...) {
+    return false;
+  }
+}
+bool test6() {
+  constexpr size_t size = 3ull;
+  Vector< int > v(size, 1);
+  try {
+    const int& value = v.at(0);
+    return value == 1;
+  } catch (...) {
     return false;
   }
 }
 
-bool test5()
-{
+bool test7() {
   constexpr size_t size = 3ull;
-  Vector< int > v(size);
+  Vector< int > v(size, 0);
   try {
-     v.at(size + 1);
-     return false;
-  }  catch (const std::out_of_range&) {
-     return true;
-  }  catch (...) {
-     return false;
+    v.at(size + 10);
+    return false;
+  } catch (const std::out_of_range&) {
+    return true;
+  } catch (...) {
+    return false;
   }
 }
 
-int main()
-{
-  using test_t = bool(*)();
-  using case_t = std::pair< test_t, const char* >;
-  test_t tests[] = {
+bool test8() {
+  Vector< int > v;
+  return v.getCapacity() == 0;
+}
+
+bool test9() {
+  constexpr size_t size = 3ull;
+  Vector< int > v(size, 7);
+  return v.getCapacity() == size;
+}
+
+bool test10() {
+  Vector< int > v;
+  v.pushBack(10);
+  return v.getSize() == 1 && v.getCapacity() == 1 && v.at(0) == 10;
+}
+
+bool test11() {
+  Vector< int > v;
+  v.pushBack(10);
+  v.pushBack(20);
+  return v.getSize() == 2 && v.getCapacity() == 2 && v.at(0) == 10 && v.at(1) == 20;
+}
+
+bool test12() {
+  constexpr size_t size = 3ull;
+  Vector< int > v(size, 0);
+  v[1] = 42;
+  return v[1] == 42;
+}
+
+bool test13() {
+  constexpr size_t size = 3ull;
+  const Vector< int > v(size, 5);
+  return v[0] == 5 && v[1] == 5 && v[2] == 5;
+}
+
+bool test14() {
+  Vector< int > a(3, 4);
+  Vector< int > b(3, 4);
+  return a == b;
+}
+
+bool test15() {
+  Vector< int > a(3, 4);
+  Vector< int > b(2, 4);
+  return a != b;
+}
+
+bool test16() {
+  Vector< int > a(3, 4);
+  Vector< int > b(3, 4);
+  b[1] = 10;
+  return a != b;
+}
+
+int main() {
+  using test_f = bool(*)();
+  using case_t = std::pair< test_f, const char* >;
+  case_t tests[] = {
     {test1, "Default constructed vector must be empty"},
     {test2, "Default constructed vector size is zero"},
     {test3, "Vector constructed with size has non-zero size"},
-    {test4, "In out of range"},
-    {test5, ""}
+    {test4, "In range access does not generate exceptions"},
+    {test5, "Out of range access generates std::out_of_range exception"},
+    {test6, "In range access for const vector: same as non-const"},
+    {test7, "Out of range access for const vector: same as non-const"},
+    {test8, "Default constructed vector capacity is zero"},
+    {test9, "Vector constructed with size has equal capacity"},
+    {test10, "pushBack adds first element and updates size and capacity"},
+    {test11, "pushBack reallocates and preserves previous elements"},
+    {test12, "Non-const operator[] allows element modification"},
+    {test13, "Const operator[] allows element access"},
+    {test14, "Equal vectors compare equal"},
+    {test15, "Vectors with different sizes compare not equal"},
+    {test16, "Vectors with different elements compare not equal"}
   };
-  size_t count = sizeof(tests) / sizeof(test_t);
-  std::cout << std::boolalpha;
 
-  for (size_t i = 0; i < count; ++i){
-    std::cout << tests[i]() << ": " << i << "\n";
+  size_t count = sizeof(tests) / sizeof(case_t);
+  std::cout << std::boolalpha;
+  bool result = true;
+  size_t fails = 0, successes = 0;
+
+  for (size_t i = 0; i < count; ++i) {
+    bool case_result = tests[i].first();
+    result = result && case_result;
+
+    if (case_result) {
+      ++successes;
+    } else {
+      ++fails;
+    }
+
+    std::cout << case_result;
+    std::cout << ": ";
+    std::cout << tests[i].second << '\n';
   }
+
+  std::cout << "summary\n";
+  std::cout << result << " : result of tests\n";
+  std::cout << fails << ": failed tests\n";
+  std::cout << successes << ": passed tests\n";
 }
