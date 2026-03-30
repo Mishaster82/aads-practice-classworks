@@ -41,6 +41,20 @@ namespace topit {
 }
 
 template< class T >
+topit::Vector< T >& topit::Vector< T >::operator=(const Vector< T >& rhs)
+{
+  Vector< T > cpy(rhs);
+  return *this;
+}
+template< class T >
+void topit::Vector< T >::swap(Vector< T >& rhs) noexcept
+{
+  std::swap(data_, rhs.data_);
+  std::swap(size_, rhs.size_);
+  std::swap(capacity_, rhs.capacity_);
+}
+
+template< class T >
 T& topit::Vector< T >::at(size_t id) {
   if (id < getSize()) {
     return data_[id];

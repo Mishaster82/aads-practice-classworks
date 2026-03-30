@@ -121,6 +121,20 @@ bool test16() {
   return a != b;
 }
 
+bool test 17() {
+}
+
+bool test 18() {
+  Vector< int > v(2, 0);
+  Vector< int > yav(3, 1);
+
+  Vector< int > cpy_v(v);
+  Vector< int > cpy_yav(yav);
+  v.swap(yav);
+
+  return cpy_v == yav && cpy_yav == v;
+}
+
 int main() {
   using test_f = bool(*)();
   using case_t = std::pair< test_f, const char* >;
@@ -141,6 +155,8 @@ int main() {
     {test14, "Equal vectors compare equal"},
     {test15, "Vectors with different sizes compare not equal"},
     {test16, "Vectors with different elements compare not equal"}
+    {test17, ""}
+    {test18, "Swap for two vectors"}
   };
 
   size_t count = sizeof(tests) / sizeof(case_t);
