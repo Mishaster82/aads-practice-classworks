@@ -1,8 +1,10 @@
 #include <iostream>
+#include <utility>
 #include "vector-top-it.hpp"
 
 using topit::Vector;
 
+// Базовые тесты конструкторов и состояния
 bool test1() {
   Vector< int > v;
   return v.isEmpty();
@@ -29,6 +31,7 @@ bool test4() {
     return false;
   }
 }
+
 bool test5() {
   constexpr size_t size = 3ull;
   Vector< int > v(size, 0);
@@ -41,6 +44,7 @@ bool test5() {
     return false;
   }
 }
+
 bool test6() {
   constexpr size_t size = 3ull;
   Vector< int > v(size, 1);
@@ -65,6 +69,7 @@ bool test7() {
   }
 }
 
+// Тесты ёмкости (capacity)
 bool test8() {
   Vector< int > v;
   return v.getCapacity() == 0;
@@ -76,6 +81,7 @@ bool test9() {
   return v.getCapacity() == size;
 }
 
+// Тесты pushBack и автоматического расширения
 bool test10() {
   Vector< int > v;
   v.pushBack(10);
@@ -89,6 +95,7 @@ bool test11() {
   return v.getSize() == 2 && v.getCapacity() == 2 && v.at(0) == 10 && v.at(1) == 20;
 }
 
+// Тесты оператора []
 bool test12() {
   constexpr size_t size = 3ull;
   Vector< int > v(size, 0);
@@ -102,6 +109,7 @@ bool test13() {
   return v[0] == 5 && v[1] == 5 && v[2] == 5;
 }
 
+// Тесты сравнения
 bool test14() {
   Vector< int > a(3, 4);
   Vector< int > b(3, 4);
@@ -121,10 +129,21 @@ bool test16() {
   return a != b;
 }
 
-bool test 17() {
+// Копирование и перемещение (задание от 30.03)
+bool test17() {
+  Vector< int > v(2, 0);
+  Vector<int> yav = v;
+  return yav == v;
 }
 
-bool test 18() {
+bool test18() {
+  Vector< int > v;
+  Vector< int > yav(2, 0);
+  bool res = v != yav;
+  return res && v == yav;
+}
+
+bool test19() {
   Vector< int > v(2, 0);
   Vector< int > yav(3, 1);
 
@@ -133,6 +152,139 @@ bool test 18() {
   v.swap(yav);
 
   return cpy_v == yav && cpy_yav == v;
+}
+
+bool test20() {
+  Vector< int > v(2, 0);
+  Vector< int > cpy_v(v);
+
+  Vector< int > yav = std::move(v);
+  return yav == cpy_v;
+}
+
+bool test21() {
+  Vector< int > v(2, 0);
+  Vector< int > cpy(v);
+  Vector< int > yav;
+
+  yav = std::move(v);
+  return yav == cpy;
+}
+
+// Вставка и удаление по индексу (задание от 06.04)
+bool test22() {
+  Vector< int > v;
+  v.pushBack(1);
+  v.pushBack(3);
+  v.insert(1, 2);
+  return v.getSize() == 3 && v[0] == 1 && v[1] == 2 && v[2] == 3;
+}
+
+bool test23() {
+  Vector< int > v;
+  v.pushBack(1);
+  v.pushBack(2);
+  v.pushBack(3);
+  v.erase(1);
+  return v.getSize() == 2 && v[0] == 1 && v[1] == 3;
+}
+
+bool test24() {
+  Vector< int > v;
+  v.pushBack(10);
+  v.pushBack(20);
+
+  Vector< int > rhs;
+  rhs.pushBack(1);
+  rhs.pushBack(2);
+  rhs.pushBack(3);
+  rhs.pushBack(4);
+
+  v.insert(1, rhs, 1, 3);
+  return v.getSize() == 4 && v[0] == 10 && v[1] == 2 && v[2] == 3 && v[3] == 20;
+}
+
+// Тесты итераторных версий insert/erase (домашнее задание)
+bool test25() {
+  Vector< int > v;
+  v.pushBack(1);
+  v.pushBack(3);
+
+  Vector< int >::VectorIterator it = v.begin();
+  ++it;
+  v.insert(it, 2);
+
+  return v.getSize() == 3 && v[0] == 1 && v[1] == 2 && v[2] == 3;
+}
+
+bool test26() {
+  Vector< int > v;
+  v.pushBack(1);
+  v.pushBack(4);
+
+  Vector< int >::VectorIterator it = v.begin();
+  ++it;
+  size_t idx = 2;
+  v.insert(it, idx, 9);
+
+  return v.getSize() == 4 && v[0] == 1 && v[1] == 9 && v[2] == 9 && v[3] == 4;
+}
+
+bool test27() {
+  Vector< int > v;
+  v.pushBack(1);
+  v.pushBack(4);
+
+  int arr[2] = {2, 3};
+  Vector< int >::VectorIterator it = v.begin();
+  ++it;
+  v.insert(it, arr, arr + 2);
+
+  return v.getSize() == 4 && v[0] == 1 && v[1] == 2 && v[2] == 3 && v[3] == 4;
+}
+
+bool test28() {
+  Vector< int > v;
+  v.pushBack(1);
+  v.pushBack(2);
+  v.pushBack(3);
+
+  Vector< int >::VectorIterator it = v.begin();
+  ++it;
+  v.erase(it);
+
+  return v.getSize() == 2 && v[0] == 1 && v[1] == 3;
+}
+
+bool test29() {
+  Vector< int > v;
+  v.pushBack(1);
+  v.pushBack(2);
+  v.pushBack(3);
+  v.pushBack(4);
+
+  Vector< int >::VectorIterator first = v.begin();
+  ++first;
+  Vector< int >::VectorIterator last = first;
+  ++last;
+  ++last;
+  v.erase(first, last);
+
+  return v.getSize() == 2 && v[0] == 1 && v[1] == 4;
+}
+
+bool test30() {
+  Vector< int > v;
+  v.pushBack(1);
+  v.pushBack(2);
+  v.pushBack(3);
+  v.pushBack(4);
+
+  Vector< int >::VectorIterator it = v.begin();
+  ++it;
+  v.erase(it, 2);
+
+  return v.getSize() == 2 && v[0] == 1 && v[1] == 4;
 }
 
 int main() {
@@ -146,17 +298,36 @@ int main() {
     {test5, "Out of range access generates std::out_of_range exception"},
     {test6, "In range access for const vector: same as non-const"},
     {test7, "Out of range access for const vector: same as non-const"},
+    // Проверка capacity
     {test8, "Default constructed vector capacity is zero"},
     {test9, "Vector constructed with size has equal capacity"},
+    // pushBack и автоматическое расширение
     {test10, "pushBack adds first element and updates size and capacity"},
     {test11, "pushBack reallocates and preserves previous elements"},
+    // operator[]
     {test12, "Non-const operator[] allows element modification"},
     {test13, "Const operator[] allows element access"},
+    // Операции сравнения
     {test14, "Equal vectors compare equal"},
     {test15, "Vectors with different sizes compare not equal"},
-    {test16, "Vectors with different elements compare not equal"}
-    {test17, ""}
-    {test18, "Swap for two vectors"}
+    {test16, "Vectors with different elements compare not equal"},
+    // Копирование, присваивание, обмен, перемещение (занятие 30.03)
+    {test17, "Copy constructor"},
+    {test18, "Copy assignment operator"},
+    {test19, "Swap function test"},
+    {test20, "Move constructor"},
+    {test21, "Move assignment operator"},
+    // Вставка/удаление по индексу и вставка диапазона (занятие 06.04)
+    {test22, "Insert by index"},
+    {test23, "Erase by index"},
+    {test24, "Insert vector range by index"},
+    // Итераторные версии insert и erase (домашнее задание)
+    {test25, "Insert one element by iterator"},
+    {test26, "Insert count copies by iterator"},
+    {test27, "Insert range by iterator"},
+    {test28, "Erase one element by iterator"},
+    {test29, "Erase range by iterators"},
+    {test30, "Erase count elements by iterator"}
   };
 
   size_t count = sizeof(tests) / sizeof(case_t);
@@ -179,8 +350,8 @@ int main() {
     std::cout << tests[i].second << '\n';
   }
 
-  std::cout << "summary\n";
-  std::cout << result << " : result of tests\n";
-  std::cout << fails << ": failed tests\n";
-  std::cout << successes << ": passed tests\n";
+  std::cout << "SUMMARY\n";
+  std::cout << result << " : TEST RESULTS\n";
+  std::cout << fails << " failed tests\n";
+  std::cout << successes << " passed tests\n";
 }
